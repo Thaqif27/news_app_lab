@@ -4,8 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'article.dart';
 
 class NewsApiService {
-  final String apiKey = '6e81f0d0a7ff4fdf85729cf0ccf8841d';
-  final String baseUrl = 'https://newsapi.org/v2/';
+  final String baseUrl = 'http://192.168.0.107:3000';
   static const String _cacheKey = 'cached_articles';
   static const String _cacheTimeKey = 'cache_time';
   static const int _cacheDurationMinutes = 30;
@@ -17,18 +16,14 @@ class NewsApiService {
     String? query,
   }) async {
     try {
-      String url;
-      if (query != null && query.isNotEmpty) {
-        url = '${baseUrl}everything?q=$query&pageSize=$pageSize&page=$page&apiKey=$apiKey';
-      } else {
-        url = '${baseUrl}top-headlines?country=$country&pageSize=$pageSize&page=$page&apiKey=$apiKey';
-      }
+      // ✅ One single URL for everything
+      final String url = '$baseUrl/news';
 
       final response = await http.get(Uri.parse(url));
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> jsonData = json.decode(response.body);
-        final List<dynamic> articlesJson = jsonData['articles'];
+        // ✅ Node.js returns a plain list [], not { "articles": [] }
+        final List<dynamic> articlesJson = json.decode(response.body);
         final articles = articlesJson
             .map((jsonItem) => Article.fromJson(jsonItem))
             .toList();
